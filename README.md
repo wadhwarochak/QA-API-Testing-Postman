@@ -1,7 +1,5 @@
 ![QA API Testing using Postman](assets/project-logo.png)
 
-![QA API Testing using Postman](assets/project-logo.png)
-
 # QA API Testing & Automation Framework
 
 A portfolio-oriented REST API testing framework built using **Postman, JavaScript, Newman and GitHub Actions**.
