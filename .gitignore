@@ -1,0 +1,16 @@
+# Node dependencies
+node_modules/
+
+# Environment secrets
+.env
+.env.*
+
+# Test reports
+Reports/*.html
+Reports/*.json
+Reports/*.xml
+
+# Temporary files
+*.log
+.DS_Store
+Thumbs.db

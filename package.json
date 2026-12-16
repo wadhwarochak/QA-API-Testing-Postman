@@ -1,0 +1,27 @@
+{
+  "name": "qa-api-testing-postman",
+  "version": "1.0.0",
+  "description": "API Testing and Automation Framework using Postman, Newman and GitHub Actions",
+  "main": "index.js",
+  "scripts": {
+    "test": "npm run test:api",
+    "test:api": "newman run Collections/RESTful_Booker_API.postman_collection.json",
+    "test:report": "newman run Collections/RESTful_Booker_API.postman_collection.json --reporters cli,htmlextra --reporter-htmlextra-export Reports/api-test-report.html"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wadhwarochak/QA-API-Testing-Postman.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/wadhwarochak/QA-API-Testing-Postman/issues"
+  },
+  "homepage": "https://github.com/wadhwarochak/QA-API-Testing-Postman#readme",
+  "devDependencies": {
+    "newman": "^6.2.3",
+    "newman-reporter-htmlextra": "^1.23.1"
+  }
+}
