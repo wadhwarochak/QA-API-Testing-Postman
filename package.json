@@ -3,11 +3,14 @@
   "version": "1.0.0",
   "description": "API Testing and Automation Framework using Postman, Newman and GitHub Actions",
   "main": "index.js",
-  "scripts": {
-    "test": "npm run test:api",
-    "test:api": "newman run Collections/RESTful_Booker_API.postman_collection.json",
-    "test:report": "newman run Collections/RESTful_Booker_API.postman_collection.json --reporters cli,htmlextra --reporter-htmlextra-export Reports/api-test-report.html"
-  },
+
+"scripts": {
+  "test": "npm run test:api",
+  "test:api": "newman run Collections/RESTful_Booker_API.postman_collection.json -e Environments/QA.postman_environment.json",
+  "test:report": "newman run Collections/RESTful_Booker_API.postman_collection.json -e Environments/QA.postman_environment.json --reporters cli,htmlextra --reporter-htmlextra-export Reports/api-test-report.html",
+  "test:junit": "newman run Collections/RESTful_Booker_API.postman_collection.json -e Environments/QA.postman_environment.json --reporters cli,junit --reporter-junit-export Reports/junit-report.xml"
+},
+
   "repository": {
     "type": "git",
     "url": "git+https://github.com/wadhwarochak/QA-API-Testing-Postman.git"
