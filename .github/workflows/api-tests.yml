@@ -1,4 +1,3 @@
-
 name: API Testing - Newman
 
 on:
@@ -30,14 +29,30 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run Newman API Tests
-        run: npm run test:junit
+      # Keep the test outcome visible, but allow report generation and email to continue.
+      - name: Run Newman API Tests and export JSON
+        id: newman
+        continue-on-error: true
+        run: |
+          mkdir -p Reports
+          npx newman run Collections/RESTful_Booker_API.postman_collection.json \
+            -e Environments/QA.postman_environment.json \
+            --reporters cli,json,junit \
+            --reporter-json-export Reports/newman-results.json \
+            --reporter-junit-export Reports/junit-report.xml
 
-      - name: Generate HTML Test Report
+      - name: Generate business HTML report
         if: always()
-        run: npm run test:report
+        run: |
+          if [ ! -f Reports/newman-results.json ]; then
+            echo "Newman JSON report was not created."
+            exit 1
+          fi
+          node Newman/generate-business-report.js \
+            Reports/newman-results.json \
+            Reports/business-api-test-report.html
 
-      - name: Upload JUnit Test Report
+      - name: Upload JUnit report
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -45,10 +60,69 @@ jobs:
           path: Reports/junit-report.xml
           if-no-files-found: warn
 
-      - name: Upload HTML Test Report
+      - name: Upload business HTML report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: html-api-test-report
-          path: Reports/api-test-report.html
+          name: business-api-test-report
+          path: Reports/business-api-test-report.html
           if-no-files-found: warn
+
+      # Sends the HTML report as the email body and as an attachment.
+      - name: Email business report
+        if: always()
+        env:
+          MAIL_USERNAME: ${{ secrets.MAIL_USERNAME }}
+          MAIL_APP_PASSWORD: ${{ secrets.MAIL_APP_PASSWORD }}
+          MAIL_TO: rochak.wadhwa@gmail.com
+        run: |
+          python3 - <<'PY'
+          import os
+          import smtplib
+          import sys
+          from email.message import EmailMessage
+          from pathlib import Path
+
+          report_path = Path("Reports/business-api-test-report.html")
+          username = os.environ.get("MAIL_USERNAME", "")
+          password = os.environ.get("MAIL_APP_PASSWORD", "")
+          recipient = os.environ["MAIL_TO"]
+
+          if not report_path.exists():
+              print("Business HTML report is missing; email cannot be sent.")
+              sys.exit(1)
+          if not username or not password:
+              print("Email not sent: configure MAIL_USERNAME and MAIL_APP_PASSWORD in GitHub Actions secrets.")
+              sys.exit(1)
+
+          html = report_path.read_text(encoding="utf-8")
+          msg = EmailMessage()
+          msg["Subject"] = "API Test Execution Report - Newman Automation"
+          msg["From"] = username
+          msg["To"] = recipient
+          msg.set_content(
+              "Please view this email in an HTML-capable email client. "
+              "The complete API test execution report is also attached."
+          )
+          msg.add_alternative(html, subtype="html")
+          msg.add_attachment(
+              report_path.read_bytes(),
+              maintype="text",
+              subtype="html",
+              filename=report_path.name
+          )
+
+          with smtplib.SMTP_SSL("smtp.gmail.com", 465) as smtp:
+              smtp.login(username, password)
+              smtp.send_message(msg)
+
+          print(f"Business report emailed to {recipient}")
+
+          PY
+
+      # Restore a failing job status if Newman assertions failed.
+      - name: Mark workflow failed when API tests fail
+        if: always() && steps.newman.outcome == 'failure'
+        run: |
+          echo "Newman API tests failed. Report generation and email steps have still been attempted."
+          exit 1

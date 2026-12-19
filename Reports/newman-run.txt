@@ -1,0 +1,253 @@
+newman
+
+RESTful Booker API
+
+□ 01 - Authentication
+└ POST - Generate Auth Token
+  POST https://restful-booker.herokuapp.com/auth [200 OK, 766B, 833ms]
+  ┌
+  │ 'Authentication token saved successfully'
+  └
+  √  Status code is 200
+  √  Auth token is generated
+
+□ 02 - Create Booking
+└ POST - Create New Booking
+  POST https://restful-booker.herokuapp.com/booking [200 OK, 952B, 242ms]
+  √  Status code is 200
+  √  Response time is below 3000 ms
+  √  Booking ID is generated
+  √  Booking object exists
+  √  Firstname matches request
+  √  Lastname matches request
+  √  Total price is correct
+  √  Deposit paid is true
+  √  Booking dates exist
+
+□ 03 - Get Booking
+└ GET - Get All Booking IDs
+  GET https://restful-booker.herokuapp.com/booking [200 OK, 1.66kB, 294ms]
+  √  Status code is 200
+  √  Response time is below 3000 ms
+  √  Response is an array
+  √  Booking IDs are present
+
+└ GET - Get Booking By ID
+  GET https://restful-booker.herokuapp.com/booking/59 [200 OK, 925B, 249ms]
+  √  Status code is 200
+  √  Response time is below 3000 ms
+  √  Response is a JSON object
+  √  Firstname exists
+  √  Lastname exists
+  √  Total price is numeric
+  √  Deposit paid is Boolean
+  √  Booking dates exist
+  √  Check-in and checkout dates exist
+
+□ 04 - Update Booking
+└ PUT - Update Existing Booking
+  PUT https://restful-booker.herokuapp.com/booking/59 [200 OK, 931B, 240ms]
+  √  Status code is 200
+  √  Response time is below 3000 ms
+  √  Response is a JSON object
+  √  Firstname is Rochak
+  √  Lastname is updated
+  √  Total price is 2500
+  √  Deposit paid is true
+  √  Check-in date is updated
+  √  Checkout date is updated
+  √  Additional needs are updated
+
+└ PATCH - Partial Update Booking
+  PATCH https://restful-booker.herokuapp.com/booking/59 [200 OK, 937B, 279ms]
+  √  Status code is 200
+  √  Response time is below 3000 ms
+  √  Response is a JSON object
+  √  Firstname remains unchanged
+  √  Lastname is updated
+  √  Total price is 3000
+  √  Deposit paid remains true
+  √  Booking dates remain unchanged
+  √  Additional needs remain unchanged
+
+□ 05 - Delete Booking
+└ DELETE - Delete Existing Booking
+  DELETE https://restful-booker.herokuapp.com/booking/59 [201 Created, 743B, 248ms]
+  √  Status code is 201
+  √  Response body is Created
+  √  Response time is below 3000 ms
+
+□ 06 - Negative Testing
+└ 00 - Setup Negative Test Booking
+  POST https://restful-booker.herokuapp.com/booking [200 OK, 951B, 244ms]
+  √  Negative test booking created successfully
+  √  Response time is below 3000 ms
+  √  Negative test booking ID is generated
+  √  Booking object exists
+  ┌
+  │ 'Negative test booking ID saved:', 74
+  └
+
+└ 01 - GET - Invalid Booking ID
+  GET https://restful-booker.herokuapp.com/booking/abc [404 Not Found, 751B, 244ms]
+  √  Status code is 404
+  √  Response time is below 3000 ms
+
+└ 02 - GET - Non-Existent Booking ID
+  GET https://restful-booker.herokuapp.com/booking/99999999 [404 Not Found, 751B, 241ms]
+  √  Status code is 404
+  √  Response time is below 3000 ms
+  √  Response body is Not Found
+
+└ 03 - GET - Malformed Booking ID
+  GET https://restful-booker.herokuapp.com/booking/12abc [200 OK, 914B, 240ms]
+  1. Malformed booking ID is rejected
+  √  Response time is below 3000 ms
+  √  Response contains an error message
+
+└ 04 - GET - Negative Booking ID
+  GET https://restful-booker.herokuapp.com/booking/-1 [404 Not Found, 747B, 239ms]
+  √  Negative booking ID returns 404
+  √  Response time is below 3000 ms
+  √  Response body contains Not Found
+
+└ 05 - POST - Missing Mandatory Fields
+  POST https://restful-booker.herokuapp.com/booking [500 Internal Server Error, 773B, 259ms]
+  √  Server returns a response
+  √  Response time is below 3000 ms
+
+└ 06 - POST - Missing Firstname
+  POST https://restful-booker.herokuapp.com/booking [500 Internal Server Error, 773B, 347ms]
+  2. Missing firstname is rejected
+  √  Response time is below 3000 ms
+  √  Error response is not empty
+
+└ 07 - POST - Invalid Data Types
+  POST https://restful-booker.herokuapp.com/booking [200 OK, 940B, 345ms]
+  √  Status code is 200
+  √  Response is a JSON object
+  √  Invalid totalprice becomes null
+  √  Deposit paid is returned as Boolean
+
+└ 08 - POST - Invalid Booking Date Format
+  POST https://restful-booker.herokuapp.com/booking [200 OK, 940B, 244ms]
+  3. Invalid booking dates are rejected
+  √  Response time is below 3000 ms
+  4. Invalid check-in date is not returned
+  5. Invalid checkout date is not returned
+
+└ 09 - PUT - Invalid Authentication Token
+  PUT https://restful-booker.herokuapp.com/booking/59 [403 Forbidden, 747B, 267ms]
+  √  Invalid token returns 403
+  √  Response time is below 3000 ms
+  √  Booking update is rejected
+
+└ 10 - PUT - Missing Authentication Token
+  PUT https://restful-booker.herokuapp.com/booking/59 [403 Forbidden, 747B, 237ms]
+  √  Missing token returns 403
+  √  Response time is below 3000 ms
+  √  Booking update is rejected
+
+└ 11 - PUT - Update Non-Existent Booking
+  PUT https://restful-booker.herokuapp.com/booking/99999999 [405 Method Not Allowed, 771B, 262ms]
+  √  Non-existent booking returns 405
+  √  Response time is below 3000 ms
+  √  Method not allowed message is returned
+
+└ 12 - PUT - Invalid Data Types
+  PUT https://restful-booker.herokuapp.com/booking/74 [500 Internal Server Error, 777B, 239ms]
+  6. Invalid firstname type should return 400 Bad Request
+  √  Response time is below 3000 ms
+  √  Response contains an error message
+
+└ 13 – PUT – Invalid Booking Date Format
+  PUT https://restful-booker.herokuapp.com/booking/74 [200 OK, 921B, 320ms]
+  7. Invalid booking dates should be rejected
+  √  Response time is below 3000 ms
+  8. Invalid check-in date is not returned as a valid date
+  9. Invalid checkout date is not returned as a valid date
+
+└ 14 - DELETE - Without Authentication
+  DELETE https://restful-booker.herokuapp.com/booking/74 [403 Forbidden, 747B, 345ms]
+  √  Unauthenticated DELETE: status code is 403
+  √  Response time is below 3000 ms
+  √  Response contains an error message
+
+└ 15 - DELETE - Delete Non-Existent Booking
+  DELETE https://restful-booker.herokuapp.com/booking/99999999 [405 Method Not Allowed, 767B, 241ms]
+  √  Non-existent booking returns 405
+  √  Response time is below 3000 ms
+  √  Method Not Allowed message is returned
+
+└ 16 - DELETE - Invalid Authentication Token
+  DELETE https://restful-booker.herokuapp.com/booking/74 [403 Forbidden, 747B, 237ms]
+  √  DELETE with invalid token: status code is 403
+  √  Response time is below 3000 ms
+  √  Response contains an error message
+
+┌─────────────────────────┬─────────────────────┬────────────────────┐
+│                         │            executed │             failed │
+├─────────────────────────┼─────────────────────┼────────────────────┤
+│              iterations │                   1 │                  0 │
+├─────────────────────────┼─────────────────────┼────────────────────┤
+│                requests │                  24 │                  0 │
+├─────────────────────────┼─────────────────────┼────────────────────┤
+│            test-scripts │                  24 │                  0 │
+├─────────────────────────┼─────────────────────┼────────────────────┤
+│      prerequest-scripts │                   0 │                  0 │
+├─────────────────────────┼─────────────────────┼────────────────────┤
+│              assertions │                  99 │                  9 │
+├─────────────────────────┴─────────────────────┴────────────────────┤
+│ total run duration: 8.8s                                           │
+├────────────────────────────────────────────────────────────────────┤
+│ total data received: 2.83kB (approx)                               │
+├────────────────────────────────────────────────────────────────────┤
+│ average response time: 289ms [min: 237ms, max: 833ms, s.d.: 119ms] │
+└────────────────────────────────────────────────────────────────────┘
+
+[31m  # [39m[31m failure        [39m[31m detail                                                                   [39m
+[90m    [39m[90m                [39m[90m                                                                          [39m
+ 1.  AssertionError  Malformed booking ID is rejected                                         
+                     expected 200 to be one of [ 400, 404 ]                                   
+                     at assertion:0 in test-script                                            
+                     inside "06 - Negative Testing / 03 - GET - Malformed Booking ID"         
+[90m    [39m[90m                [39m[90m                                                                          [39m
+ 2.  AssertionError  Missing firstname is rejected                                            
+                     expected 500 to be one of [ 400, 422 ]                                   
+                     at assertion:0 in test-script                                            
+                     inside "06 - Negative Testing / 06 - POST - Missing Firstname"           
+[90m    [39m[90m                [39m[90m                                                                          [39m
+ 3.  AssertionError  Invalid booking dates are rejected                                       
+                     expected 200 to be one of [ 400, 422 ]                                   
+                     at assertion:0 in test-script                                            
+                     inside "06 - Negative Testing / 08 - POST - Invalid Booking Date Format" 
+[90m    [39m[90m                [39m[90m                                                                          [39m
+ 4.  AssertionError  Invalid check-in date is not returned                                    
+                     expected '0NaN-aN-aN' to not include 'NaN'                               
+                     at assertion:2 in test-script                                            
+                     inside "06 - Negative Testing / 08 - POST - Invalid Booking Date Format" 
+[90m    [39m[90m                [39m[90m                                                                          [39m
+ 5.  AssertionError  Invalid checkout date is not returned                                    
+                     expected '0NaN-aN-aN' to not include 'NaN'                               
+                     at assertion:3 in test-script                                            
+                     inside "06 - Negative Testing / 08 - POST - Invalid Booking Date Format" 
+[90m    [39m[90m                [39m[90m                                                                          [39m
+ 6.  AssertionError  Invalid firstname type should return 400 Bad Request                     
+                     expected response to have status code 400 but got 500                    
+                     at assertion:0 in test-script                                            
+                     inside "06 - Negative Testing / 12 - PUT - Invalid Data Types"           
+[90m    [39m[90m                [39m[90m                                                                          [39m
+ 7.  AssertionError  Invalid booking dates should be rejected                                 
+                     expected 200 to be one of [ 400, 422 ]                                   
+                     at assertion:0 in test-script                                            
+                     inside "06 - Negative Testing / 13 – PUT – Invalid Booking Date Format"  
+[90m    [39m[90m                [39m[90m                                                                          [39m
+ 8.  AssertionError  Invalid check-in date is not returned as a valid date                    
+                     expected '0NaN-aN-aN' to not include 'NaN'                               
+                     at assertion:2 in test-script                                            
+                     inside "06 - Negative Testing / 13 – PUT – Invalid Booking Date Format"  
+[90m    [39m[90m                [39m[90m                                                                          [39m
+ 9.  AssertionError  Invalid checkout date is not returned as a valid date                    
+                     expected '0NaN-aN-aN' to not include 'NaN'                               
+                     at assertion:3 in test-script                                            
+                     inside "06 - Negative Testing / 13 – PUT – Invalid Booking Date Format"  
