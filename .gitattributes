@@ -1,4 +1,4 @@
-*.js linguist-detectable=true
-*.sh linguist-detectable=false
-*.yml linguist-detectable=false
-*.yaml linguist-detectable=false
+*.js linguist-language=JavaScript
+*.sh linguist-vendored
+*.yml linguist-vendored
+*.yaml linguist-vendored
