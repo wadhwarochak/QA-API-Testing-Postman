@@ -1,4 +1,4 @@
-*.js linguist-language=JavaScript
-*.sh linguist-vendored
-*.yml linguist-vendored
-*.yaml linguist-vendored
+*.js linguist-language=JavaScript linguist-detectable=true
+*.sh linguist-vendored=true
+*.yml linguist-vendored=true
+*.yaml linguist-vendored=true
